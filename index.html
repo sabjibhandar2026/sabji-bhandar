@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sabji Bhandar | Fresh Vegetables</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f6faf5;color:#203326}
+header{background:#176b38;color:white;padding:20px 16px}
+header h1{margin:0;font-size:25px}
+header p{margin:7px 0 0;font-size:13px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.cartbtn{background:white;color:#176b38;border:0;padding:10px 14px;border-radius:9px;font-weight:bold}
+.hero{margin:16px;padding:22px;border-radius:16px;background:#e2f3df}
+.hero h2{margin:0 0 8px;font-size:24px;color:#145b30}
+.hero p{margin:0;font-size:14px}
+.search{margin:16px}
+.search input{width:100%;padding:14px;border:1px solid #d4dfd2;border-radius:10px;font-size:15px}
+h2.section{margin:22px 16px 12px;font-size:20px}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:0 12px 20px}
+.card{background:white;border-radius:13px;overflow:hidden;box-shadow:0 2px 9px #0000000b}
+.card img{width:100%;height:125px;object-fit:cover;background:#e8eee5}
+.info{padding:10px}
+.info h3{margin:0 0 7px;font-size:15px}
+.price{font-weight:bold;color:#176b38;font-size:15px}
+.info button{width:100%;margin-top:10px;background:#176b38;color:white;border:0;padding:10px;border-radius:8px;font-weight:bold}
+footer{text-align:center;padding:22px;background:#e5f1e2;font-size:13px;line-height:1.7}
+#cart{display:none;background:white;margin:12px;padding:15px;border-radius:12px}
+.cartrow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #eee;font-size:14px}
+.qty button{padding:5px 9px;border:0;border-radius:5px;background:#e2f3df;color:#145b30}
+.total{font-weight:bold;font-size:18px;margin-top:15px}
+.empty{color:#777;font-size:14px}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="top">
+  <div>
+   <h1>🥬 Sabji Bhandar</h1>
+   <p>Fresh Vegetables • Daily Freshness</p>
+  </div>
+  <button class="cartbtn" onclick="toggleCart()">🛒 Cart <span id="count">0</span></button>
+ </div>
+</header>
+
+<section class="hero">
+ <h2>Fresh Vegetables at Your Doorstep!</h2>
+ <p>Order fresh vegetables online. Delivery available in Ghansoli and Koparkhairane.</p>
+ <p style="margin-top:10px">🚚 Estimated delivery: 10–20 minutes</p>
+</section>
+
+<div class="search">
+ <input id="search" type="text" placeholder="Search vegetables..." oninput="showProducts()">
+</div>
+
+<section id="cart">
+ <h2>Your Cart</h2>
+ <div id="cartitems"></div>
+ <div class="total" id="total"></div>
+ <p class="empty">Checkout and online order service will be connected in the next setup step.</p>
+</section>
+
+<h2 class="section">Fresh Vegetables</h2>
+<div class="products" id="products"></div>
+
+<footer>
+ <strong>Sabji Bhandar</strong><br>
+ Fresh Vegetables • Ghansoli • Koparkhairane<br>
+ Payment options planned: Cash on Delivery & UPI
+</footer>
+
+<script>
+const vegetables=[
+{name:"Tomato",price:30,unit:"kg",img:"https://images.unsplash.com/photo-1546094096-0df4bcaaa337?w=500"},
+{name:"Potato",price:30,unit:"kg",img:"https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=500"},
+{name:"Onion",price:35,unit:"kg",img:"https://images.unsplash.com/photo-1508747703725-719777637510?w=500"},
+{name:"Carrot",price:40,unit:"kg",img:"https://images.unsplash.com/photo-1445282768818-728615cc910a?w=500"},
+{name:"Broccoli",price:60,unit:"piece",img:"https://images.unsplash.com/photo-1459411621453-7b03977f4bfc?w=500"},
+{name:"Capsicum",price:50,unit:"kg",img:"https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?w=500"},
+{name:"Cucumber",price:35,unit:"kg",img:"https://images.unsplash.com/photo-1604977042946-1eecc30f269e?w=500"},
+{name:"Cauliflower",price:40,unit:"piece",img:"https://images.unsplash.com/photo-1568584711075-3d021a7c3ca3?w=500"}
+];
+let cart={};
+
+function showProducts(){
+ const q=document.getElementById("search").value.toLowerCase();
+ document.getElementById("products").innerHTML=vegetables
+ .filter(v=>v.name.toLowerCase().includes(q))
+ .map(v=>`<div class="card">
+ <img src="${v.img}" alt="${v.name}" onerror="this.style.display='none'">
+ <div class="info">
+ <h3>${v.name}</h3>
+ <div class="price">₹${v.price} / ${v.unit}</div>
+ <button onclick="add('${v.name}')">ADD +</button>
+ </div></div>`).join("");
+}
+
+function add(name){cart[name]=(cart[name]||0)+1;updateCart()}
+function change(name,n){
+ cart[name]+=n;
+ if(cart[name]<=0)delete cart[name];
+ updateCart();
+}
+function updateCart(){
+ let count=Object.values(cart).reduce((a,b)=>a+b,0);
+ document.getElementById("count").textContent=count;
+ let html="",total=0;
+ for(let name in cart){
+  let v=vegetables.find(x=>x.name===name);
+  total+=v.price*cart[name];
+  html+=`<div class="cartrow">
+  <span>${name}<br>₹${v.price} × ${cart[name]}</span>
+  <span class="qty">
+  <button onclick="change('${name}',-1)">−</button>
+  ${cart[name]}
+  <button onclick="change('${name}',1)">+</button>
+  </span></div>`;
+ }
+ document.getElementById("cartitems").innerHTML=html||'<p class="empty">Your cart is empty.</p>';
+ document.getElementById("total").textContent="Total: ₹"+total;
+}
+function toggleCart(){
+ let c=document.getElementById("cart");
+ c.style.display=c.style.display==="block"?"none":"block";
+ updateCart();
+}
+showProducts();
+updateCart();
+</script>
+</body>
+</html>
